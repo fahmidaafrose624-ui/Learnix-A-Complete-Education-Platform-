@@ -1,10 +1,9 @@
-# 
-name: Build Learnix Android App
+
+name: Build Learnix App
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -12,11 +11,10 @@ permissions:
 
 jobs:
   build:
-    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Flutter
@@ -28,15 +26,401 @@ jobs:
         run: |
           flutter create --platforms=android --org com.learnix --project-name learnix .
 
+      - name: Create Learnix App
+        run: |
+          cat > lib/main.dart <<'DART'
+          import 'package:flutter/material.dart';
+
+          const navy = Color(0xFF123C75);
+          const blue = Color(0xFF246BC1);
+          const bg = Color(0xFFF2F6FC);
+
+          void main() {
+            runApp(const LearnixApp());
+          }
+
+          class LearnixApp extends StatelessWidget {
+            const LearnixApp({super.key});
+
+            @override
+            Widget build(BuildContext context) {
+              return MaterialApp(
+                debugShowCheckedModeBanner: false,
+                title: 'Learnix',
+                theme: ThemeData(
+                  useMaterial3: true,
+                  colorScheme: ColorScheme.fromSeed(seedColor: blue),
+                  scaffoldBackgroundColor: bg,
+                ),
+                home: const HomePage(),
+              );
+            }
+          }
+
+          class HomePage extends StatelessWidget {
+            const HomePage({super.key});
+
+            final features = const [
+              ['My Courses', Icons.menu_book],
+              ['Video Classes', Icons.play_circle_fill],
+              ['Live Classes', Icons.live_tv],
+              ['Online Exams', Icons.quiz],
+              ['PDF Books', Icons.picture_as_pdf],
+              ['Leaderboard', Icons.leaderboard],
+              ['Certificates', Icons.workspace_premium],
+              ['Student Profile', Icons.person],
+            ];
+
+            void openFeature(BuildContext context, String name) {
+              if (name == 'My Courses') {
+                Navigator.push(context, MaterialPageRoute(
+                  builder: (_) => const ClassPage(),
+                ));
+              } else {
+                Navigator.push(context, MaterialPageRoute(
+                  builder: (_) => FeaturePage(title: name),
+                ));
+              }
+            }
+
+            @override
+            Widget build(BuildContext context) {
+              return Scaffold(
+                appBar: AppBar(
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                  title: const Text(
+                    'LEARNIX',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.notifications_none),
+                      onPressed: () {
+                        Navigator.push(context, MaterialPageRoute(
+                          builder: (_) => const FeaturePage(
+                            title: 'Notifications',
+                          ),
+                        ));
+                      },
+                    ),
+                  ],
+                ),
+                body: SingleChildScrollView(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [navy, blue],
+                          ),
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        child: const Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'WELCOME TO LEARNIX',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                letterSpacing: 1.5,
+                              ),
+                            ),
+                            SizedBox(height: 12),
+                            Text(
+                              'Learn Today,\nLead Tomorrow.',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 27,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 12),
+                            Text(
+                              'Your complete learning platform.',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 25),
+                      const Text(
+                        'Explore Learnix',
+                        style: TextStyle(
+                          color: navy,
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 15),
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: features.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 14,
+                          childAspectRatio: 1.15,
+                        ),
+                        itemBuilder: (context, index) {
+                          final item = features[index];
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(18),
+                            onTap: () => openFeature(
+                              context,
+                              item[0] as String,
+                            ),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(18),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x10000000),
+                                    blurRadius: 8,
+                                    offset: Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    item[1] as IconData,
+                                    color: blue,
+                                    size: 38,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    item[0] as String,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: navy,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 25),
+                      const Center(
+                        child: Text(
+                          'LEARNIX © 2026',
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          }
+
+          class ClassPage extends StatelessWidget {
+            const ClassPage({super.key});
+
+            @override
+            Widget build(BuildContext context) {
+              return Scaffold(
+                appBar: AppBar(
+                  title: const Text('Choose Your Class'),
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                ),
+                body: ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: 12,
+                  itemBuilder: (context, index) {
+                    final number = index + 1;
+                    return Card(
+                      color: Colors.white,
+                      child: ListTile(
+                        leading: const Icon(Icons.school, color: blue),
+                        title: Text('Class $number'),
+                        trailing: const Icon(Icons.arrow_forward_ios),
+                        onTap: () {
+                          Navigator.push(context, MaterialPageRoute(
+                            builder: (_) => SubjectPage(classNumber: number),
+                          ));
+                        },
+                      ),
+                    );
+                  },
+                ),
+              );
+            }
+          }
+
+          class SubjectPage extends StatelessWidget {
+            final int classNumber;
+            const SubjectPage({super.key, required this.classNumber});
+
+            static const subjects = [
+              'Bangla',
+              'English',
+              'Mathematics',
+              'Science',
+              'ICT',
+              'Bangladesh & Global Studies',
+              'Religion & Moral Education',
+              'General Knowledge',
+            ];
+
+            @override
+            Widget build(BuildContext context) {
+              return Scaffold(
+                appBar: AppBar(
+                  title: Text('Class $classNumber Subjects'),
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                ),
+                body: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: subjects.map((subject) {
+                    return Card(
+                      color: Colors.white,
+                      child: ListTile(
+                        leading: const Icon(
+                          Icons.menu_book,
+                          color: blue,
+                        ),
+                        title: Text(subject),
+                        trailing: const Icon(Icons.arrow_forward_ios),
+                        onTap: () {
+                          Navigator.push(context, MaterialPageRoute(
+                            builder: (_) => ChapterPage(
+                              classNumber: classNumber,
+                              subject: subject,
+                            ),
+                          ));
+                        },
+                      ),
+                    );
+                  }).toList(),
+                ),
+              );
+            }
+          }
+
+          class ChapterPage extends StatelessWidget {
+            final int classNumber;
+            final String subject;
+
+            const ChapterPage({
+              super.key,
+              required this.classNumber,
+              required this.subject,
+            });
+
+            @override
+            Widget build(BuildContext context) {
+              return Scaffold(
+                appBar: AppBar(
+                  title: Text(subject),
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                ),
+                body: ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: 10,
+                  itemBuilder: (context, index) {
+                    final chapter = index + 1;
+                    return Card(
+                      color: Colors.white,
+                      child: ListTile(
+                        leading: const Icon(
+                          Icons.library_books,
+                          color: blue,
+                        ),
+                        title: Text('Chapter $chapter'),
+                        subtitle: Text('Class $classNumber • $subject'),
+                        trailing: const Icon(Icons.arrow_forward_ios),
+                        onTap: () {
+                          Navigator.push(context, MaterialPageRoute(
+                            builder: (_) => FeaturePage(
+                              title: 'Chapter $chapter',
+                            ),
+                          ));
+                        },
+                      ),
+                    );
+                  },
+                ),
+              );
+            }
+          }
+
+          class FeaturePage extends StatelessWidget {
+            final String title;
+            const FeaturePage({super.key, required this.title});
+
+            @override
+            Widget build(BuildContext context) {
+              return Scaffold(
+                appBar: AppBar(
+                  title: Text(title),
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                ),
+                body: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(25),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.school,
+                          color: blue,
+                          size: 70,
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            color: navy,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Welcome to Learnix!\n\n'
+                          'This section is being prepared. '
+                          'Learning materials will be added here.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 16),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
+          }
+          DART
+
       - name: Install Dependencies
         run: flutter pub get
 
-      - name: Build Release APK
+      - name: Build APK
         run: flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Learnix-Android-APK
+          name: Learnix-Android-App
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error

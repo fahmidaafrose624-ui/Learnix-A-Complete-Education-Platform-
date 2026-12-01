@@ -124,7 +124,7 @@ jobs:
                         itemBuilder: (context, index) {
                           final item = features[index];
                           return FeatureTile(
-                            title: item[0],
+                            title: item[0] as String,
                             icon: item[1] as IconData,
                             onTap: () {
                               if (item[0] == 'My Courses') {

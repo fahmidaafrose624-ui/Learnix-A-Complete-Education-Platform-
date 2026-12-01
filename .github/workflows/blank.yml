@@ -34,7 +34,9 @@ jobs:
           const blue = Color(0xFF246BC1);
           const bg = Color(0xFFF2F6FC);
 
-          void main() => runApp(const LearnixApp());
+          void main() {
+            runApp(const LearnixApp());
+          }
 
           class LearnixApp extends StatelessWidget {
             const LearnixApp({super.key});
@@ -57,15 +59,15 @@ jobs:
           class HomePage extends StatelessWidget {
             const HomePage({super.key});
 
-            final features = const [
-              ['My Courses', Icons.menu_book],
-              ['Video Classes', Icons.play_circle_fill],
-              ['Live Classes', Icons.live_tv],
-              ['Online Exams', Icons.quiz],
-              ['PDF Books', Icons.picture_as_pdf],
-              ['Leaderboard', Icons.leaderboard],
-              ['Certificates', Icons.workspace_premium],
-              ['Student Profile', Icons.person],
+            static const List<Map<String, Object>> features = [
+              {'title': 'My Courses', 'icon': Icons.menu_book},
+              {'title': 'Video Classes', 'icon': Icons.play_circle_fill},
+              {'title': 'Live Classes', 'icon': Icons.live_tv},
+              {'title': 'Online Exams', 'icon': Icons.quiz},
+              {'title': 'PDF Books', 'icon': Icons.picture_as_pdf},
+              {'title': 'Leaderboard', 'icon': Icons.leaderboard},
+              {'title': 'Certificates', 'icon': Icons.workspace_premium},
+              {'title': 'Student Profile', 'icon': Icons.person},
             ];
 
             @override
@@ -74,9 +76,13 @@ jobs:
                 appBar: AppBar(
                   backgroundColor: navy,
                   foregroundColor: Colors.white,
-                  title: const Text('LEARNIX',
-                    style: TextStyle(fontWeight: FontWeight.bold,
-                      letterSpacing: 2)),
+                  title: const Text(
+                    'LEARNIX',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2,
+                    ),
+                  ),
                 ),
                 body: SingleChildScrollView(
                   padding: const EdgeInsets.all(18),
@@ -88,59 +94,91 @@ jobs:
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [navy, blue]),
+                            colors: [navy, blue],
+                          ),
                           borderRadius: BorderRadius.circular(22),
                         ),
                         child: const Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('WELCOME TO LEARNIX',
-                              style: TextStyle(color: Colors.white70)),
+                            Text(
+                              'WELCOME TO LEARNIX',
+                              style: TextStyle(color: Colors.white70),
+                            ),
                             SizedBox(height: 12),
-                            Text('Learn Today,\\nLead Tomorrow.',
-                              style: TextStyle(color: Colors.white,
-                                fontSize: 27, fontWeight: FontWeight.bold)),
+                            Text(
+                              'Learn Today,\nLead Tomorrow.',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 27,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                             SizedBox(height: 12),
-                            Text('Your complete learning platform.',
-                              style: TextStyle(color: Colors.white)),
+                            Text(
+                              'Your complete learning platform.',
+                              style: TextStyle(color: Colors.white),
+                            ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 24),
-                      const Text('Explore Learnix',
-                        style: TextStyle(fontSize: 22,
-                          fontWeight: FontWeight.bold, color: navy)),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 25),
+                      const Text(
+                        'Explore Learnix',
+                        style: TextStyle(
+                          color: navy,
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 15),
                       GridView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: features.length,
                         gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 14,
-                            mainAxisSpacing: 14,
-                            childAspectRatio: 1.15),
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 14,
+                          childAspectRatio: 1.15,
+                        ),
                         itemBuilder: (context, index) {
                           final item = features[index];
+                          final String title = item['title'] as String;
+                          final IconData icon = item['icon'] as IconData;
+
                           return FeatureTile(
-                            title: item[0] as String,
-                            icon: item[1] as IconData,
+                            title: title,
+                            icon: icon,
                             onTap: () {
-                              if (item[0] == 'My Courses') {
-                                Navigator.push(context, MaterialPageRoute(
-                                  builder: (_) => const ClassPage()));
+                              if (title == 'My Courses') {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const ClassPage(),
+                                  ),
+                                );
                               } else {
-                                Navigator.push(context, MaterialPageRoute(
-                                  builder: (_) => FeaturePage(
-                                    title: item[0])));
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        FeaturePage(title: title),
+                                  ),
+                                );
                               }
                             },
                           );
                         },
                       ),
                       const SizedBox(height: 25),
-                      const Center(child: Text('LEARNIX © 2026')),
+                      const Center(
+                        child: Text(
+                          'LEARNIX © 2026',
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -152,8 +190,13 @@ jobs:
             final String title;
             final IconData icon;
             final VoidCallback onTap;
-            const FeatureTile({super.key, required this.title,
-              required this.icon, required this.onTap});
+
+            const FeatureTile({
+              super.key,
+              required this.title,
+              required this.icon,
+              required this.onTap,
+            });
 
             @override
             Widget build(BuildContext context) {
@@ -161,15 +204,30 @@ jobs:
                 borderRadius: BorderRadius.circular(18),
                 onTap: onTap,
                 child: Container(
-                  decoration: BoxDecoration(color: Colors.white,
-                    borderRadius: BorderRadius.circular(18)),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x10000000),
+                        blurRadius: 8,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
+                  ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(icon, color: blue, size: 38),
-                      const SizedBox(height: 10),
-                      Text(title, style: const TextStyle(
-                        color: navy, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 12),
+                      Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: navy,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -183,21 +241,31 @@ jobs:
             @override
             Widget build(BuildContext context) {
               return Scaffold(
-                appBar: AppBar(title: const Text('Choose Your Class'),
-                  backgroundColor: navy, foregroundColor: Colors.white),
+                appBar: AppBar(
+                  title: const Text('Choose Your Class'),
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                ),
                 body: ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: 12,
                   itemBuilder: (context, index) {
-                    final number = index + 1;
+                    final int number = index + 1;
+
                     return Card(
                       child: ListTile(
                         leading: const Icon(Icons.school, color: blue),
                         title: Text('Class $number'),
                         trailing: const Icon(Icons.arrow_forward_ios),
-                        onTap: () => Navigator.push(context,
-                          MaterialPageRoute(builder: (_) =>
-                            SubjectPage(classNumber: number))),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  SubjectPage(classNumber: number),
+                            ),
+                          );
+                        },
                       ),
                     );
                   },
@@ -208,32 +276,56 @@ jobs:
 
           class SubjectPage extends StatelessWidget {
             final int classNumber;
-            const SubjectPage({super.key, required this.classNumber});
 
-            static const subjects = [
-              'Bangla', 'English', 'Mathematics', 'Science', 'ICT',
+            const SubjectPage({
+              super.key,
+              required this.classNumber,
+            });
+
+            static const List<String> subjects = [
+              'Bangla',
+              'English',
+              'Mathematics',
+              'Science',
+              'ICT',
               'Bangladesh & Global Studies',
-              'Religion & Moral Education', 'General Knowledge'
+              'Religion & Moral Education',
+              'General Knowledge',
             ];
 
             @override
             Widget build(BuildContext context) {
               return Scaffold(
-                appBar: AppBar(title: Text('Class $classNumber Subjects'),
-                  backgroundColor: navy, foregroundColor: Colors.white),
+                appBar: AppBar(
+                  title: Text('Class $classNumber Subjects'),
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                ),
                 body: ListView(
                   padding: const EdgeInsets.all(16),
-                  children: subjects.map((subject) => Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.menu_book, color: blue),
-                      title: Text(subject),
-                      trailing: const Icon(Icons.arrow_forward_ios),
-                      onTap: () => Navigator.push(context,
-                        MaterialPageRoute(builder: (_) =>
-                          ChapterPage(classNumber: classNumber,
-                            subject: subject))),
-                    ),
-                  )).toList(),
+                  children: subjects.map((String subject) {
+                    return Card(
+                      child: ListTile(
+                        leading: const Icon(
+                          Icons.menu_book,
+                          color: blue,
+                        ),
+                        title: Text(subject),
+                        trailing: const Icon(Icons.arrow_forward_ios),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ChapterPage(
+                                classNumber: classNumber,
+                                subject: subject,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  }).toList(),
                 ),
               );
             }
@@ -242,29 +334,48 @@ jobs:
           class ChapterPage extends StatelessWidget {
             final int classNumber;
             final String subject;
-            const ChapterPage({super.key, required this.classNumber,
-              required this.subject});
+
+            const ChapterPage({
+              super.key,
+              required this.classNumber,
+              required this.subject,
+            });
 
             @override
             Widget build(BuildContext context) {
               return Scaffold(
-                appBar: AppBar(title: Text(subject),
-                  backgroundColor: navy, foregroundColor: Colors.white),
+                appBar: AppBar(
+                  title: Text(subject),
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                ),
                 body: ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: 10,
                   itemBuilder: (context, index) {
-                    final chapter = index + 1;
+                    final int chapter = index + 1;
+
                     return Card(
                       child: ListTile(
-                        leading: const Icon(Icons.library_books, color: blue),
+                        leading: const Icon(
+                          Icons.library_books,
+                          color: blue,
+                        ),
                         title: Text('Chapter $chapter'),
                         subtitle: Text('Class $classNumber • $subject'),
                         trailing: const Icon(Icons.arrow_forward_ios),
-                        onTap: () => Navigator.push(context,
-                          MaterialPageRoute(builder: (_) =>
-                            ChapterDetailPage(classNumber: classNumber,
-                              subject: subject, chapter: chapter))),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ChapterDetailPage(
+                                classNumber: classNumber,
+                                subject: subject,
+                                chapter: chapter,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     );
                   },
@@ -277,57 +388,105 @@ jobs:
             final int classNumber;
             final String subject;
             final int chapter;
-            const ChapterDetailPage({super.key, required this.classNumber,
-              required this.subject, required this.chapter});
+
+            const ChapterDetailPage({
+              super.key,
+              required this.classNumber,
+              required this.subject,
+              required this.chapter,
+            });
 
             bool get isBgs =>
-              subject == 'Bangladesh & Global Studies';
+                subject == 'Bangladesh & Global Studies';
 
             @override
             Widget build(BuildContext context) {
               return Scaffold(
-                appBar: AppBar(title: Text('Chapter $chapter'),
-                  backgroundColor: navy, foregroundColor: Colors.white),
+                appBar: AppBar(
+                  title: Text('Chapter $chapter'),
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                ),
                 body: ListView(
                   padding: const EdgeInsets.all(18),
                   children: [
                     const SizedBox(height: 12),
-                    const Icon(Icons.school, color: blue, size: 55),
+                    const Icon(
+                      Icons.school,
+                      color: blue,
+                      size: 55,
+                    ),
                     const SizedBox(height: 12),
-                    Text('Chapter $chapter',
+                    Text(
+                      'Chapter $chapter',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 25,
-                        fontWeight: FontWeight.bold, color: navy)),
-                    Text('Class $classNumber • $subject',
+                      style: const TextStyle(
+                        fontSize: 25,
+                        fontWeight: FontWeight.bold,
+                        color: navy,
+                      ),
+                    ),
+                    Text(
+                      'Class $classNumber • $subject',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.grey)),
-                    const SizedBox(height: 24),
-                    SectionTile(title: 'Lesson', subtitle: 'Read the chapter',
-                      icon: Icons.menu_book, onTap: () =>
-                        Navigator.push(context, MaterialPageRoute(
-                          builder: (_) => LessonPage(
-                            subject: subject, isBgs: isBgs)))),
-                    SectionTile(title: 'Short Notes',
-                      subtitle: 'Important points for revision',
-                      icon: Icons.notes, onTap: () =>
-                        Navigator.push(context, MaterialPageRoute(
-                          builder: (_) => NotesPage(isBgs: isBgs)))),
-                    SectionTile(title: 'MCQ Quiz',
+                    ),
+                    const SizedBox(height: 25),
+                    SectionTile(
+                      title: 'Lesson',
+                      subtitle: 'Read the chapter',
+                      icon: Icons.menu_book,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => LessonPage(isBgs: isBgs),
+                        ),
+                      ),
+                    ),
+                    SectionTile(
+                      title: 'Short Notes',
+                      subtitle: 'Important revision points',
+                      icon: Icons.notes,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => NotesPage(isBgs: isBgs),
+                        ),
+                      ),
+                    ),
+                    SectionTile(
+                      title: 'MCQ Quiz',
                       subtitle: 'Test your knowledge',
-                      icon: Icons.quiz, onTap: () =>
-                        Navigator.push(context, MaterialPageRoute(
-                          builder: (_) => QuizPage(isBgs: isBgs)))),
-                    SectionTile(title: 'Practice',
+                      icon: Icons.quiz,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => QuizPage(isBgs: isBgs),
+                        ),
+                      ),
+                    ),
+                    SectionTile(
+                      title: 'Practice',
                       subtitle: 'Practice questions',
-                      icon: Icons.edit_note, onTap: () =>
-                        Navigator.push(context, MaterialPageRoute(
-                          builder: (_) => PracticePage(isBgs: isBgs)))),
-                    SectionTile(title: 'Video Class',
+                      icon: Icons.edit_note,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => PracticePage(isBgs: isBgs),
+                        ),
+                      ),
+                    ),
+                    SectionTile(
+                      title: 'Video Class',
                       subtitle: 'Video lessons',
-                      icon: Icons.play_circle_fill, onTap: () =>
-                        Navigator.push(context, MaterialPageRoute(
-                          builder: (_) => const FeaturePage(
-                            title: 'Video Class')))),
+                      icon: Icons.play_circle_fill,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              const FeaturePage(title: 'Video Class'),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               );
@@ -335,12 +494,18 @@ jobs:
           }
 
           class SectionTile extends StatelessWidget {
-            final String title, subtitle;
+            final String title;
+            final String subtitle;
             final IconData icon;
             final VoidCallback onTap;
-            const SectionTile({super.key, required this.title,
-              required this.subtitle, required this.icon,
-              required this.onTap});
+
+            const SectionTile({
+              super.key,
+              required this.title,
+              required this.subtitle,
+              required this.icon,
+              required this.onTap,
+            });
 
             @override
             Widget build(BuildContext context) {
@@ -350,9 +515,12 @@ jobs:
                   contentPadding: const EdgeInsets.all(12),
                   leading: CircleAvatar(
                     backgroundColor: const Color(0xFFE4EEFC),
-                    child: Icon(icon, color: blue)),
-                  title: Text(title,
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                    child: Icon(icon, color: blue),
+                  ),
+                  title: Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   subtitle: Text(subtitle),
                   trailing: const Icon(Icons.arrow_forward_ios),
                   onTap: onTap,
@@ -362,61 +530,103 @@ jobs:
           }
 
           class LessonPage extends StatelessWidget {
-            final String subject;
             final bool isBgs;
-            const LessonPage({super.key, required this.subject,
-              required this.isBgs});
+
+            const LessonPage({
+              super.key,
+              required this.isBgs,
+            });
 
             @override
             Widget build(BuildContext context) {
               return Scaffold(
-                appBar: AppBar(title: const Text('Lesson'),
-                  backgroundColor: navy, foregroundColor: Colors.white),
+                appBar: AppBar(
+                  title: const Text('Lesson'),
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                ),
                 body: Padding(
                   padding: const EdgeInsets.all(20),
                   child: isBgs
-                    ? const SingleChildScrollView(child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('বাংলাদেশের প্রাকৃতিক সম্পদ',
-                            style: TextStyle(fontSize: 23,
-                              fontWeight: FontWeight.bold, color: navy)),
-                          SizedBox(height: 16),
-                          Text('প্রকৃতি থেকে পাওয়া যেসব উপাদান মানুষের '
-                            'বিভিন্ন প্রয়োজন পূরণে ব্যবহৃত হয়, সেগুলোকে '
-                            'প্রাকৃতিক সম্পদ বলে।'),
-                          SizedBox(height: 18),
-                          Text('প্রধান প্রাকৃতিক সম্পদ',
-                            style: TextStyle(fontSize: 19,
-                              fontWeight: FontWeight.bold, color: navy)),
-                          SizedBox(height: 8),
-                          Text('১. মাটির সম্পদ\\n'
-                            '২. পানি সম্পদ\\n'
-                            '৩. বনজ সম্পদ\\n'
-                            '৪. মৎস্য সম্পদ\\n'
-                            '৫. খনিজ সম্পদ\\n'
-                            '৬. প্রাকৃতিক গ্যাস'),
-                          SizedBox(height: 18),
-                          Text('প্রাকৃতিক সম্পদের গুরুত্ব',
-                            style: TextStyle(fontSize: 19,
-                              fontWeight: FontWeight.bold, color: navy)),
-                          SizedBox(height: 8),
-                          Text('প্রাকৃতিক সম্পদ খাদ্য, জ্বালানি ও '
-                            'শিল্পের কাঁচামাল সরবরাহ করে। এটি কর্মসংস্থান '
-                            'সৃষ্টি এবং দেশের অর্থনৈতিক উন্নয়নে সাহায্য করে।'),
-                          SizedBox(height: 18),
-                          Text('সংরক্ষণের উপায়',
-                            style: TextStyle(fontSize: 19,
-                              fontWeight: FontWeight.bold, color: navy)),
-                          SizedBox(height: 8),
-                          Text('গাছ লাগানো, পানি অপচয় রোধ, নদী দূষণ '
-                            'বন্ধ এবং খনিজ সম্পদের সঠিক ব্যবহার করতে হবে।'),
-                        ],
-                      ))
-                    : Center(child: Text(
-                        '$subject-এর পাঠ যোগ করার কাজ চলছে।',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 18))),
+                      ? const SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'বাংলাদেশের প্রাকৃতিক সম্পদ',
+                                style: TextStyle(
+                                  fontSize: 23,
+                                  fontWeight: FontWeight.bold,
+                                  color: navy,
+                                ),
+                              ),
+                              SizedBox(height: 16),
+                              Text(
+                                'প্রকৃতি থেকে পাওয়া যেসব উপাদান মানুষের '
+                                'বিভিন্ন প্রয়োজন পূরণে ব্যবহৃত হয়, '
+                                'সেগুলোকে প্রাকৃতিক সম্পদ বলে।',
+                                style: TextStyle(fontSize: 17, height: 1.6),
+                              ),
+                              SizedBox(height: 20),
+                              Text(
+                                'প্রধান প্রাকৃতিক সম্পদ',
+                                style: TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.bold,
+                                  color: navy,
+                                ),
+                              ),
+                              SizedBox(height: 10),
+                              Text(
+                                '১. মাটির সম্পদ\n'
+                                '২. পানি সম্পদ\n'
+                                '৩. বনজ সম্পদ\n'
+                                '৪. মৎস্য সম্পদ\n'
+                                '৫. খনিজ সম্পদ\n'
+                                '৬. প্রাকৃতিক গ্যাস',
+                                style: TextStyle(fontSize: 17, height: 1.8),
+                              ),
+                              SizedBox(height: 20),
+                              Text(
+                                'প্রাকৃতিক সম্পদের গুরুত্ব',
+                                style: TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.bold,
+                                  color: navy,
+                                ),
+                              ),
+                              SizedBox(height: 10),
+                              Text(
+                                'প্রাকৃতিক সম্পদ খাদ্য, জ্বালানি ও শিল্পের '
+                                'কাঁচামাল সরবরাহ করে। এটি কর্মসংস্থান সৃষ্টি '
+                                'এবং দেশের অর্থনৈতিক উন্নয়নে সাহায্য করে।',
+                                style: TextStyle(fontSize: 17, height: 1.6),
+                              ),
+                              SizedBox(height: 20),
+                              Text(
+                                'সংরক্ষণের উপায়',
+                                style: TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.bold,
+                                  color: navy,
+                                ),
+                              ),
+                              SizedBox(height: 10),
+                              Text(
+                                'গাছ লাগানো, পানি অপচয় রোধ, নদী দূষণ বন্ধ '
+                                'এবং খনিজ সম্পদের সঠিক ব্যবহার করতে হবে।',
+                                style: TextStyle(fontSize: 17, height: 1.6),
+                              ),
+                            ],
+                          ),
+                        )
+                      : Center(
+                          child: Text(
+                            'এই অধ্যায়ের পাঠ এখনো যোগ করা হয়নি।',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 18),
+                          ),
+                        ),
                 ),
               );
             }
@@ -424,25 +634,35 @@ jobs:
 
           class NotesPage extends StatelessWidget {
             final bool isBgs;
-            const NotesPage({super.key, required this.isBgs});
+
+            const NotesPage({
+              super.key,
+              required this.isBgs,
+            });
 
             @override
             Widget build(BuildContext context) {
               return Scaffold(
-                appBar: AppBar(title: const Text('Short Notes'),
-                  backgroundColor: navy, foregroundColor: Colors.white),
+                appBar: AppBar(
+                  title: const Text('Short Notes'),
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                ),
                 body: Padding(
                   padding: const EdgeInsets.all(20),
                   child: isBgs
-                    ? const Text(
-                        'মনে রাখবে:\\n\\n'
-                        '• প্রাকৃতিক সম্পদ প্রকৃতি থেকে পাওয়া যায়।\\n'
-                        '• মাটি, পানি, বন, মাছ ও গ্যাস গুরুত্বপূর্ণ সম্পদ।\\n'
-                        '• বন পরিবেশের ভারসাম্য রক্ষা করে।\\n'
-                        '• সম্পদের অপচয় রোধ করা প্রয়োজন।',
-                        style: TextStyle(fontSize: 18, height: 1.7))
-                    : const Text('এই অধ্যায়ের নোট পরে যোগ করা হবে।',
-                        style: TextStyle(fontSize: 18)),
+                      ? const Text(
+                          'মনে রাখবে:\n\n'
+                          '• প্রাকৃতিক সম্পদ প্রকৃতি থেকে পাওয়া যায়।\n'
+                          '• মাটি, পানি, বন, মাছ ও গ্যাস গুরুত্বপূর্ণ সম্পদ।\n'
+                          '• বন পরিবেশের ভারসাম্য রক্ষা করে।\n'
+                          '• সম্পদের অপচয় রোধ করা প্রয়োজন।',
+                          style: TextStyle(fontSize: 18, height: 1.8),
+                        )
+                      : const Text(
+                          'এই অধ্যায়ের নোট এখনো যোগ করা হয়নি।',
+                          style: TextStyle(fontSize: 18),
+                        ),
                 ),
               );
             }
@@ -450,7 +670,11 @@ jobs:
 
           class QuizPage extends StatefulWidget {
             final bool isBgs;
-            const QuizPage({super.key, required this.isBgs});
+
+            const QuizPage({
+              super.key,
+              required this.isBgs,
+            });
 
             @override
             State<QuizPage> createState() => _QuizPageState();
@@ -460,48 +684,79 @@ jobs:
             int selected = -1;
             bool checked = false;
 
-            final options = [
-              'মাটি', 'প্লাস্টিক', 'কাচ'
+            static const List<String> options = [
+              'মাটি',
+              'প্লাস্টিক',
+              'কাচ',
             ];
 
             @override
             Widget build(BuildContext context) {
               return Scaffold(
-                appBar: AppBar(title: const Text('MCQ Quiz'),
-                  backgroundColor: navy, foregroundColor: Colors.white),
+                appBar: AppBar(
+                  title: const Text('MCQ Quiz'),
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                ),
                 body: Padding(
                   padding: const EdgeInsets.all(20),
                   child: widget.isBgs
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('প্রশ্ন ১',
-                            style: TextStyle(fontSize: 22,
-                              fontWeight: FontWeight.bold, color: navy)),
-                          const SizedBox(height: 16),
-                          const Text('নিচের কোনটি প্রাকৃতিক সম্পদ?',
-                            style: TextStyle(fontSize: 18)),
-                          const SizedBox(height: 12),
-                          ...List.generate(options.length, (i) =>
-                            RadioListTile<int>(
-                              value: i, groupValue: selected,
-                              title: Text(options[i]),
-                              onChanged: checked ? null : (v) =>
-                                setState(() => selected = v!))),
-                          ElevatedButton(
-                            onPressed: selected == -1 ? null : () =>
-                              setState(() => checked = true),
-                            child: const Text('উত্তর যাচাই করো')),
-                          if (checked)
-                            Text(selected == 0
-                              ? 'সঠিক উত্তর! 🎉'
-                              : 'সঠিক উত্তর: মাটি',
-                              style: const TextStyle(fontSize: 18,
-                                fontWeight: FontWeight.bold)),
-                        ],
-                      )
-                    : const Center(child: Text(
-                        'এই বিষয়ের MCQ পরে যোগ করা হবে।')),
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'প্রশ্ন ১',
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: navy,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'নিচের কোনটি প্রাকৃতিক সম্পদ?',
+                              style: TextStyle(fontSize: 18),
+                            ),
+                            const SizedBox(height: 12),
+                            ...List.generate(options.length, (index) {
+                              return RadioListTile<int>(
+                                value: index,
+                                groupValue: selected,
+                                title: Text(options[index]),
+                                onChanged: checked
+                                    ? null
+                                    : (value) {
+                                        setState(() {
+                                          selected = value!;
+                                        });
+                                      },
+                              );
+                            }),
+                            ElevatedButton(
+                              onPressed: selected == -1
+                                  ? null
+                                  : () {
+                                      setState(() {
+                                        checked = true;
+                                      });
+                                    },
+                              child: const Text('উত্তর যাচাই করো'),
+                            ),
+                            if (checked)
+                              Text(
+                                selected == 0
+                                    ? 'সঠিক উত্তর! 🎉'
+                                    : 'সঠিক উত্তর: মাটি',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                          ],
+                        )
+                      : const Center(
+                          child: Text('এই বিষয়ের MCQ এখনো যোগ করা হয়নি।'),
+                        ),
                 ),
               );
             }
@@ -509,23 +764,34 @@ jobs:
 
           class PracticePage extends StatelessWidget {
             final bool isBgs;
-            const PracticePage({super.key, required this.isBgs});
+
+            const PracticePage({
+              super.key,
+              required this.isBgs,
+            });
 
             @override
             Widget build(BuildContext context) {
               return Scaffold(
-                appBar: AppBar(title: const Text('Practice'),
-                  backgroundColor: navy, foregroundColor: Colors.white),
+                appBar: AppBar(
+                  title: const Text('Practice'),
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                ),
                 body: Padding(
                   padding: const EdgeInsets.all(20),
                   child: isBgs
-                    ? const Text(
-                        'অনুশীলনী প্রশ্ন:\\n\\n'
-                        '১. প্রাকৃতিক সম্পদ কাকে বলে?\\n\\n'
-                        '২. বাংলাদেশের পাঁচটি প্রাকৃতিক সম্পদের নাম লেখো।\\n\\n'
-                        '৩. প্রাকৃতিক সম্পদ সংরক্ষণের তিনটি উপায় লেখো।',
-                        style: TextStyle(fontSize: 18, height: 1.7))
-                    : const Text('অনুশীলনী প্রশ্ন পরে যোগ করা হবে।'),
+                      ? const Text(
+                          'অনুশীলনী প্রশ্ন:\n\n'
+                          '১. প্রাকৃতিক সম্পদ কাকে বলে?\n\n'
+                          '২. বাংলাদেশের পাঁচটি প্রাকৃতিক সম্পদের নাম লেখো।\n\n'
+                          '৩. প্রাকৃতিক সম্পদ সংরক্ষণের তিনটি উপায় লেখো।',
+                          style: TextStyle(fontSize: 18, height: 1.8),
+                        )
+                      : const Text(
+                          'এই অধ্যায়ের অনুশীলনী এখনো যোগ করা হয়নি।',
+                          style: TextStyle(fontSize: 18),
+                        ),
                 ),
               );
             }
@@ -533,30 +799,47 @@ jobs:
 
           class FeaturePage extends StatelessWidget {
             final String title;
-            const FeaturePage({super.key, required this.title});
+
+            const FeaturePage({
+              super.key,
+              required this.title,
+            });
 
             @override
             Widget build(BuildContext context) {
               return Scaffold(
-                appBar: AppBar(title: Text(title),
-                  backgroundColor: navy, foregroundColor: Colors.white),
+                appBar: AppBar(
+                  title: Text(title),
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                ),
                 body: Center(
                   child: Padding(
                     padding: const EdgeInsets.all(25),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.school, color: blue, size: 70),
+                        const Icon(
+                          Icons.school,
+                          color: blue,
+                          size: 70,
+                        ),
                         const SizedBox(height: 20),
-                        Text(title, style: const TextStyle(
-                          fontSize: 24, color: navy,
-                          fontWeight: FontWeight.bold)),
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            color: navy,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         const Text(
                           'This section is being prepared. '
                           'Learning materials will be added here.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 16)),
+                          style: TextStyle(fontSize: 16),
+                        ),
                       ],
                     ),
                   ),

@@ -1,5 +1,5 @@
 
-name: Build Learnix Android APK
+name: Build Learnix APK
 
 on:
   workflow_dispatch:
@@ -12,29 +12,29 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           channel: stable
 
       - name: Create Flutter Project
-        run: |
-          flutter create --platforms=android --org com.learnix --project-name learnix .
+        run: flutter create --platforms=android --org com.learnix --project-name learnix .
 
-      - name: Create Learnix App
+      - name: Install Packages
+        run: flutter pub add webview_flutter
+
+      - name: Create Learnix
         run: |
           cat > lib/main.dart <<'DART'
           import 'package:flutter/material.dart';
+          import 'package:webview_flutter/webview_flutter.dart';
 
-          const navy = Color(0xFF14213D);
+          const navy = Color(0xFF123B70);
           const blue = Color(0xFF2563EB);
+          const nctbUrl = 'https://nctb.gov.bd/';
 
-          void main() {
-            runApp(const LearnixApp());
-          }
+          void main() => runApp(const LearnixApp());
 
           class LearnixApp extends StatelessWidget {
             const LearnixApp({super.key});
@@ -43,11 +43,10 @@ jobs:
             Widget build(BuildContext context) {
               return MaterialApp(
                 debugShowCheckedModeBanner: false,
-                title: "Learnix",
+                title: 'Learnix',
                 theme: ThemeData(
-                  primaryColor: navy,
-                  scaffoldBackgroundColor: const Color(0xFFF4F7FC),
                   colorScheme: ColorScheme.fromSeed(seedColor: blue),
+                  scaffoldBackgroundColor: const Color(0xFFF4F7FC),
                   appBarTheme: const AppBarTheme(
                     backgroundColor: navy,
                     foregroundColor: Colors.white,
@@ -61,148 +60,137 @@ jobs:
           class HomePage extends StatelessWidget {
             const HomePage({super.key});
 
-            static const features = [
-              ["My Courses", "school"],
-              ["Video Classes", "video"],
-              ["Live Classes", "live"],
-              ["Online Exams", "exam"],
-              ["PDF Books", "pdf"],
-              ["Leaderboard", "leader"],
-              ["Certificates", "certificate"],
-              ["Student Profile", "profile"],
-              ["Admin Panel", "admin"],
-            ];
+            @override
+            Widget build(BuildContext context) {
+              return Scaffold(
+                appBar: AppBar(title: const Text('LEARNIX')),
+                body: ListView(
+                  padding: const EdgeInsets.all(18),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [navy, blue],
+                        ),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Welcome to Learnix',
+                            style: TextStyle(color: Colors.white,
+                              fontSize: 25, fontWeight: FontWeight.bold)),
+                          Text('Your Complete Education Platform',
+                            style: TextStyle(color: Colors.white70)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    const Text('Select Your Class',
+                      style: TextStyle(fontSize: 21,
+                        fontWeight: FontWeight.bold, color: navy)),
+                    const SizedBox(height: 12),
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: 12,
+                      gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                          childAspectRatio: 1.2,
+                        ),
+                      itemBuilder: (context, i) => Card(
+                        child: InkWell(
+                          onTap: () => Navigator.push(context,
+                            MaterialPageRoute(builder: (_) =>
+                              ClassPage(classNumber: i + 1))),
+                          child: Center(
+                            child: Text('Class ${i + 1}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: navy)),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    feature(context, 'NCTB 2026 Textbooks',
+                      Icons.menu_book, () => openNctb(context)),
+                    feature(context, 'Admin Panel',
+                      Icons.admin_panel_settings, () =>
+                        Navigator.push(context, MaterialPageRoute(
+                          builder: (_) => const AdminLoginPage()))),
+                    feature(context, 'Video Classes',
+                      Icons.video_library, () => openFeature(context,
+                        'Video Classes')),
+                    feature(context, 'Online Exams',
+                      Icons.assignment, () => openFeature(context,
+                        'Online Exams')),
+                    feature(context, 'Leaderboard',
+                      Icons.leaderboard, () => openFeature(context,
+                        'Leaderboard')),
+                  ],
+                ),
+              );
+            }
 
-            IconData getIcon(String key) {
-              const icons = {
-                "school": Icons.school,
-                "video": Icons.video_library,
-                "live": Icons.live_tv,
-                "exam": Icons.assignment,
-                "pdf": Icons.picture_as_pdf,
-                "leader": Icons.leaderboard,
-                "certificate": Icons.workspace_premium,
-                "profile": Icons.person,
-                "admin": Icons.admin_panel_settings,
-              };
-              return icons[key] ?? Icons.apps;
+            Widget feature(BuildContext context, String title,
+                IconData icon, VoidCallback action) {
+              return Card(
+                child: ListTile(
+                  leading: Icon(icon, color: blue, size: 30),
+                  title: Text(title),
+                  trailing: const Icon(Icons.arrow_forward_ios),
+                  onTap: action,
+                ),
+              );
+            }
+          }
+
+          void openNctb(BuildContext context) {
+            Navigator.push(context, MaterialPageRoute(
+              builder: (_) => const NctbPage()));
+          }
+
+          void openFeature(BuildContext context, String title) {
+            Navigator.push(context, MaterialPageRoute(
+              builder: (_) => FeaturePage(title: title)));
+          }
+
+          class NctbPage extends StatefulWidget {
+            const NctbPage({super.key});
+
+            @override
+            State<NctbPage> createState() => _NctbPageState();
+          }
+
+          class _NctbPageState extends State<NctbPage> {
+            late final WebViewController controller;
+
+            @override
+            void initState() {
+              super.initState();
+              controller = WebViewController()
+                ..setJavaScriptMode(JavaScriptMode.unrestricted)
+                ..loadRequest(Uri.parse(nctbUrl));
             }
 
             @override
             Widget build(BuildContext context) {
               return Scaffold(
                 appBar: AppBar(
-                  title: const Text("LEARNIX"),
+                  title: const Text('NCTB Official Books'),
                   actions: [
                     IconButton(
-                      icon: const Icon(Icons.person),
-                      onPressed: () {},
+                      icon: const Icon(Icons.refresh),
+                      onPressed: () => controller.reload(),
                     ),
                   ],
                 ),
-                body: SingleChildScrollView(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [navy, blue],
-                          ),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text("Welcome to Learnix",
-                              style: TextStyle(color: Colors.white, fontSize: 24,
-                                fontWeight: FontWeight.bold)),
-                            SizedBox(height: 8),
-                            Text("Your Complete Education Platform",
-                              style: TextStyle(color: Colors.white70)),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      const Text("Explore Classes",
-                        style: TextStyle(fontSize: 21,
-                          fontWeight: FontWeight.bold, color: navy)),
-                      const SizedBox(height: 12),
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: 12,
-                        gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            crossAxisSpacing: 10,
-                            mainAxisSpacing: 10,
-                            childAspectRatio: 1.05,
-                          ),
-                        itemBuilder: (context, i) => InkWell(
-                          onTap: () => Navigator.push(context,
-                            MaterialPageRoute(
-                              builder: (_) => ClassPage(classNumber: i + 1))),
-                          child: Card(
-                            child: Center(
-                              child: Text("Class ${i + 1}",
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: navy)),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      const Text("Platform Features",
-                        style: TextStyle(fontSize: 21,
-                          fontWeight: FontWeight.bold, color: navy)),
-                      const SizedBox(height: 12),
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: features.length,
-                        gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                            childAspectRatio: 1.3,
-                          ),
-                        itemBuilder: (context, i) {
-                          final item = features[i];
-                          return InkWell(
-                            onTap: () {
-                              if (item[1] == "admin") {
-                                Navigator.push(context, MaterialPageRoute(
-                                  builder: (_) => const AdminLoginPage()));
-                              } else {
-                                Navigator.push(context, MaterialPageRoute(
-                                  builder: (_) => FeaturePage(title: item[0])));
-                              }
-                            },
-                            child: Card(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(getIcon(item[1]), size: 34, color: blue),
-                                  const SizedBox(height: 8),
-                                  Text(item[0],
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold)),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
+                body: WebViewWidget(controller: controller),
               );
             }
           }
@@ -212,17 +200,22 @@ jobs:
             const ClassPage({super.key, required this.classNumber});
 
             static const subjects = [
-              "Bangla", "English", "Mathematics", "Science",
-              "ICT", "Bangladesh & Global Studies",
-              "Religion & Moral Education", "General Knowledge"
+              'বাংলা',
+              'English',
+              'গণিত',
+              'বিজ্ঞান',
+              'তথ্য ও যোগাযোগ প্রযুক্তি',
+              'বাংলাদেশ ও বিশ্বপরিচয়',
+              'ধর্ম ও নৈতিক শিক্ষা',
+              'সাধারণ জ্ঞান',
             ];
 
             @override
             Widget build(BuildContext context) {
               return Scaffold(
-                appBar: AppBar(title: Text("Class $classNumber")),
+                appBar: AppBar(title: Text('Class $classNumber')),
                 body: ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(14),
                   itemCount: subjects.length,
                   itemBuilder: (context, i) => Card(
                     child: ListTile(
@@ -230,8 +223,9 @@ jobs:
                       title: Text(subjects[i]),
                       trailing: const Icon(Icons.arrow_forward_ios),
                       onTap: () => Navigator.push(context,
-                        MaterialPageRoute(builder: (_) =>
-                          SubjectPage(subject: subjects[i]))),
+                        MaterialPageRoute(builder: (_) => SubjectPage(
+                          subject: subjects[i],
+                          classNumber: classNumber))),
                     ),
                   ),
                 ),
@@ -241,23 +235,27 @@ jobs:
 
           class SubjectPage extends StatelessWidget {
             final String subject;
-            const SubjectPage({super.key, required this.subject});
+            final int classNumber;
+            const SubjectPage({super.key, required this.subject,
+              required this.classNumber});
 
             @override
             Widget build(BuildContext context) {
               return Scaffold(
                 appBar: AppBar(title: Text(subject)),
                 body: ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(14),
                   itemCount: 10,
                   itemBuilder: (context, i) => Card(
                     child: ListTile(
                       leading: const Icon(Icons.library_books, color: blue),
-                      title: Text("Chapter ${i + 1}"),
+                      title: Text('অধ্যায় ${i + 1}'),
                       trailing: const Icon(Icons.arrow_forward_ios),
                       onTap: () => Navigator.push(context,
-                        MaterialPageRoute(builder: (_) =>
-                          ChapterPage(subject: subject, chapter: i + 1))),
+                        MaterialPageRoute(builder: (_) => ChapterPage(
+                          subject: subject,
+                          chapter: i + 1,
+                          classNumber: classNumber))),
                     ),
                   ),
                 ),
@@ -268,25 +266,31 @@ jobs:
           class ChapterPage extends StatelessWidget {
             final String subject;
             final int chapter;
+            final int classNumber;
+
             const ChapterPage({super.key, required this.subject,
-              required this.chapter});
+              required this.chapter, required this.classNumber});
 
             @override
             Widget build(BuildContext context) {
-              final options = ["Lesson", "Short Notes", "MCQ Quiz",
-                "Practice Questions", "Video Class"];
+              final options = [
+                'Lesson', 'Short Notes', 'MCQ Quiz',
+                'Practice Questions', 'PDF Books', 'Video Class'
+              ];
+
               return Scaffold(
-                appBar: AppBar(title: Text("Chapter $chapter")),
+                appBar: AppBar(title: Text('অধ্যায় $chapter')),
                 body: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: options.map((name) => Card(
+                  padding: const EdgeInsets.all(14),
+                  children: options.map((item) => Card(
                     child: ListTile(
-                      leading: const Icon(Icons.menu_book, color: blue),
-                      title: Text(name),
+                      leading: const Icon(Icons.description, color: blue),
+                      title: Text(item),
                       trailing: const Icon(Icons.arrow_forward_ios),
                       onTap: () => Navigator.push(context,
-                        MaterialPageRoute(builder: (_) =>
-                          FeaturePage(title: "$subject - $name"))),
+                        MaterialPageRoute(builder: (_) => FeaturePage(
+                          title: '$item - $subject',
+                        ))),
                     ),
                   )).toList(),
                 ),
@@ -305,9 +309,12 @@ jobs:
                 body: Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text("$title\n\nContent will be added soon.",
+                    child: Text(
+                      '$title\n\nএই অংশের শিক্ষামূলক কনটেন্ট '
+                      'পর্যায়ক্রমে যোগ করা হবে।',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 19)),
+                      style: const TextStyle(fontSize: 19),
+                    ),
                   ),
                 ),
               );
@@ -332,51 +339,47 @@ jobs:
               super.dispose();
             }
 
-            void login() {
-              if (username.text == "admin" &&
-                  password.text == "Learnix@123") {
-                Navigator.pushReplacement(context,
-                  MaterialPageRoute(
-                    builder: (_) => const AdminDashboard()));
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("Invalid login")));
-              }
-            }
-
             @override
             Widget build(BuildContext context) {
               return Scaffold(
-                appBar: AppBar(title: const Text("Admin Login")),
+                appBar: AppBar(title: const Text('Admin Login')),
                 body: Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(22),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Icon(Icons.admin_panel_settings,
                         size: 75, color: blue),
-                      const SizedBox(height: 25),
+                      const SizedBox(height: 20),
                       TextField(
                         controller: username,
                         decoration: const InputDecoration(
-                          labelText: "Username",
+                          labelText: 'Username',
                           border: OutlineInputBorder()),
                       ),
-                      const SizedBox(height: 15),
+                      const SizedBox(height: 14),
                       TextField(
                         controller: password,
                         obscureText: true,
                         decoration: const InputDecoration(
-                          labelText: "Password",
+                          labelText: 'Password',
                           border: OutlineInputBorder()),
                       ),
                       const SizedBox(height: 20),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: login,
-                          child: const Text("LOGIN"),
-                        ),
+                      ElevatedButton(
+                        onPressed: () {
+                          if (username.text == 'admin' &&
+                              password.text == 'Learnix@123') {
+                            Navigator.pushReplacement(context,
+                              MaterialPageRoute(builder: (_) =>
+                                const AdminDashboard()));
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Login failed')));
+                          }
+                        },
+                        child: const Text('LOGIN'),
                       ),
                     ],
                   ),
@@ -389,18 +392,20 @@ jobs:
             const AdminDashboard({super.key});
 
             static const tools = [
-              "Manage Classes", "Manage Subjects", "Manage Chapters",
-              "Add Topics", "Add Lessons", "Manage Notes",
-              "Manage MCQ", "Online Exams", "PDF Books",
-              "Video Classes", "Students", "Results",
-              "Certificates", "Leaderboard"
+              'Manage Classes', 'Manage Subjects',
+              'Manage Chapters', 'Add Lessons',
+              'Manage Notes', 'Manage MCQ',
+              'Online Exams', 'PDF Books',
+              'Video Classes', 'Students',
+              'Results', 'Certificates',
+              'Leaderboard',
             ];
 
             @override
             Widget build(BuildContext context) {
               return Scaffold(
                 appBar: AppBar(
-                  title: const Text("Learnix Admin"),
+                  title: const Text('Learnix Admin'),
                   actions: [
                     IconButton(
                       icon: const Icon(Icons.logout),
@@ -408,31 +413,17 @@ jobs:
                     ),
                   ],
                 ),
-                body: GridView.builder(
-                  padding: const EdgeInsets.all(16),
+                body: ListView.builder(
+                  padding: const EdgeInsets.all(14),
                   itemCount: tools.length,
-                  gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 1.25,
-                    ),
                   itemBuilder: (context, i) => Card(
-                    child: InkWell(
+                    child: ListTile(
+                      leading: const Icon(Icons.settings, color: blue),
+                      title: Text(tools[i]),
+                      trailing: const Icon(Icons.arrow_forward_ios),
                       onTap: () => Navigator.push(context,
                         MaterialPageRoute(builder: (_) =>
                           AdminToolPage(title: tools[i]))),
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: Text(tools[i],
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: navy)),
-                        ),
-                      ),
                     ),
                   ),
                 ),
@@ -469,43 +460,33 @@ jobs:
                       TextField(
                         controller: controller,
                         decoration: InputDecoration(
-                          labelText: "Enter ${widget.title}",
+                          labelText: 'Enter ${widget.title}',
                           border: const OutlineInputBorder()),
                       ),
                       const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            if (controller.text.trim().isNotEmpty) {
-                              setState(() {
-                                items.add(controller.text.trim());
-                                controller.clear();
-                              });
-                            }
-                          },
-                          icon: const Icon(Icons.add),
-                          label: const Text("ADD"),
-                        ),
+                      ElevatedButton(
+                        onPressed: () {
+                          if (controller.text.trim().isNotEmpty) {
+                            setState(() {
+                              items.add(controller.text.trim());
+                              controller.clear();
+                            });
+                          }
+                        },
+                        child: const Text('ADD'),
                       ),
-                      const SizedBox(height: 16),
                       Expanded(
-                        child: items.isEmpty
-                          ? const Center(child: Text("No items added yet"))
-                          : ListView.builder(
-                              itemCount: items.length,
-                              itemBuilder: (context, i) => Card(
-                                child: ListTile(
-                                  title: Text(items[i]),
-                                  trailing: IconButton(
-                                    icon: const Icon(Icons.delete,
-                                      color: Colors.red),
-                                    onPressed: () => setState(
-                                      () => items.removeAt(i)),
-                                  ),
-                                ),
-                              ),
+                        child: ListView.builder(
+                          itemCount: items.length,
+                          itemBuilder: (context, i) => ListTile(
+                            title: Text(items[i]),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.delete),
+                              onPressed: () => setState(
+                                () => items.removeAt(i)),
                             ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -515,15 +496,13 @@ jobs:
           }
           DART
 
-      - name: Install Dependencies
-        run: flutter pub get
-
       - name: Build APK
-        run: flutter build apk --release
+        run: |
+          flutter pub get
+          flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Learnix-Android-App
           path: build/app/outputs/flutter-apk/app-release.apk
-

@@ -1,5 +1,5 @@
 
-name: Build Learnix APK
+name: Build Learnix AJK 
 
 on:
   workflow_dispatch:
